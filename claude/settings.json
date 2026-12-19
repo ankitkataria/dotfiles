@@ -1,0 +1,7 @@
+{
+  "statusLine": {
+    "command": "~/.config/herdr/claude-statusline.sh",
+    "type": "command"
+  },
+  "theme": "dark"
+}

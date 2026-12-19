@@ -1,0 +1,8 @@
+#!/bin/bash
+# Blocks a push if any commit not yet on the remote looks like it contains a secret.
+PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+command -v gitleaks >/dev/null || { echo "gitleaks is not installed: push blocked (see README.md)" >&2; exit 1; }
+while read -r _ sha _ _; do
+  [[ $sha =~ ^0+$ ]] && continue # deleting a branch
+  gitleaks git --redact --verbose --no-banner --log-opts="$sha --not --remotes=$1" . || exit 1
+done

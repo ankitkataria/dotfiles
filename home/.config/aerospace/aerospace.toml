@@ -1,0 +1,100 @@
+# AeroSpace config, modelled on the i3 config in the dotfiles repo.
+# Modifier is alt (option). alt+left/right and alt+shift+left/right are left unbound for word jump/select.
+# Docs: https://nikitabobko.github.io/AeroSpace/guide
+config-version = 2
+
+start-at-login = true
+auto-reload-config = true
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+accordion-padding = 0 # stacked windows are full size; option+h/l flips between them
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+
+gaps.inner.horizontal = 8
+gaps.inner.vertical = 8
+gaps.outer.left = 8
+gaps.outer.bottom = 8
+gaps.outer.top = 8
+gaps.outer.right = 8
+
+[mode.main.binding]
+    # New Ghostty window
+    alt-enter = '''exec-and-forget osascript -e 'tell application "Ghostty"' -e 'activate' -e 'new window' -e 'end tell' '''
+    alt-q = 'close'
+
+    # Focus / move windows
+    alt-h = 'focus left'
+    alt-j = 'focus down'
+    alt-k = 'focus up'
+    alt-l = 'focus right'
+    alt-down = 'focus down'
+    alt-up = 'focus up'
+    alt-shift-h = 'move left'
+    alt-shift-j = 'move down'
+    alt-shift-k = 'move up'
+    alt-shift-l = 'move right'
+    alt-shift-down = 'move down'
+    alt-shift-up = 'move up'
+
+    # Layouts: f fullscreen, w accordion (like i3 tabbed), e tiles / toggle split
+    alt-f = 'fullscreen'
+    alt-w = 'layout accordion horizontal vertical'
+    alt-e = 'layout tiles horizontal vertical'
+    alt-shift-space = 'layout floating tiling'
+
+    # Workspaces
+    alt-1 = 'workspace 1'
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-7 = 'workspace 7'
+    alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+    alt-0 = 'workspace 10'
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+    alt-shift-0 = 'move-node-to-workspace 10'
+    alt-tab = 'workspace-back-and-forth'
+    alt-shift-leftSquareBracket = 'move-workspace-to-monitor --wrap-around prev'
+    alt-shift-rightSquareBracket = 'move-workspace-to-monitor --wrap-around next'
+
+    # Modes
+    alt-shift-c = 'reload-config'
+    alt-r = 'mode resize'
+    alt-s = 'mode join'
+
+[mode.resize.binding]
+    h = 'resize width -50'
+    left = 'resize width -50'
+    j = 'resize height +50'
+    down = 'resize height +50'
+    k = 'resize height -50'
+    up = 'resize height -50'
+    l = 'resize width +50'
+    right = 'resize width +50'
+    b = 'balance-sizes'
+    enter = 'mode main'
+    esc = 'mode main'
+
+# Nest the focused window with a neighbour (replaces i3's split)
+[mode.join.binding]
+    h = ['join-with left', 'mode main']
+    j = ['join-with down', 'mode main']
+    k = ['join-with up', 'mode main']
+    l = ['join-with right', 'mode main']
+    r = ['flatten-workspace-tree', 'mode main'] # reset layout
+    enter = 'mode main'
+    esc = 'mode main'

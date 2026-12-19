@@ -1,0 +1,132 @@
+#!/bin/bash
+# Back up and restore macOS settings. See README.md.
+#   ./dot backup    copy live settings into the repo, commit and push
+#   ./dot restore   put the repo's settings in place on this Mac
+#   ./dot status    show what differs, changing nothing
+set -euo pipefail
+
+BRANCH=macos
+REPO=$(cd "$(dirname "$0")" && pwd)
+CLAUDE_LIVE="$HOME/.claude/settings.json"
+CLAUDE_REPO="claude/settings.json"
+CLAUDE_KEYS='{theme, statusLine} | with_entries(select(.value != null))'
+
+# Paths relative to $HOME, stored under home/ in the repo.
+# .zshrc is deliberately not here: it is updated and committed by hand.
+FILES=(
+  ".config/aerospace/aerospace.toml"
+  ".config/herdr/config.toml"
+  ".config/herdr/claude-statusline.sh"
+  ".config/herdr/claude-limits.sh"
+  "Library/Application Support/com.mitchellh.ghostty/config.ghostty"
+)
+
+die() { echo "error: $*" >&2; exit 1; }
+
+on_branch() {
+  local b; b=$(git -C "$REPO" symbolic-ref --short HEAD 2>/dev/null || true)
+  [ "$b" = "$BRANCH" ] || die "repo is on '${b:-no branch}', switch to '$BRANCH' first"
+}
+
+claude_live() { # the Claude settings we manage, from the live file
+  if [ -f "$CLAUDE_LIVE" ]; then jq -S "$CLAUDE_KEYS" "$CLAUDE_LIVE"; else echo '{}'; fi
+}
+
+check_secrets() { # stops if a file about to be committed looks like it holds a secret
+  local re='(sk-[A-Za-z0-9_-]{16}|gh[pousr]_[A-Za-z0-9]{20}|github_pat_|xox[a-z]-|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|(api_?key|token|secret|passw(or)?d)["'\'']?[[:space:]]*[=:][[:space:]]*["'\'']?[A-Za-z0-9_/+-]{12})'
+  local f bad=0
+  for f in "$@"; do
+    if grep -qiE -e "$re" "$f"; then
+      echo "possible secret: $f (line $(grep -niE -e "$re" "$f" | cut -d: -f1 | tr '\n' ' '))" >&2; bad=1
+    fi
+  done
+  [ "$bad" = 0 ] || die "nothing was copied or committed"
+}
+
+backup() {
+  on_branch
+  local f tmp live=() managed=("$CLAUDE_REPO")
+  for f in "${FILES[@]}"; do
+    [ -f "$HOME/$f" ] || die "missing live file: ~/$f (nothing was changed)"
+    live+=("$HOME/$f"); managed+=("home/$f")
+  done
+  tmp=$(mktemp); trap "rm -f '$tmp'" EXIT
+  claude_live >"$tmp"
+  check_secrets "${live[@]}" "$tmp"
+
+  for f in "${FILES[@]}"; do
+    mkdir -p "$(dirname "$REPO/home/$f")"
+    cp -p "$HOME/$f" "$REPO/home/$f"
+  done
+  mkdir -p "$REPO/claude"; cat "$tmp" >"$REPO/$CLAUDE_REPO"
+
+  cd "$REPO"
+  git add -- "${managed[@]}"
+  if git diff --cached --quiet -- "${managed[@]}"; then
+    echo "No setting changes to commit."
+  else
+    git --no-pager diff --cached --stat -- "${managed[@]}"
+    # Naming the paths keeps anything else (such as .zshrc) out of this commit.
+    git commit -q -m "Back up macOS settings ($(date '+%Y-%m-%d %H:%M'))" -- "${managed[@]}"
+  fi
+  git push -u origin "$BRANCH"
+}
+
+restore() {
+  on_branch
+  local f saved="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)" merged
+  for f in "${FILES[@]}"; do [ -f "$REPO/home/$f" ] || die "missing in repo: home/$f"; done
+
+  keep() { # save the existing file before it is replaced
+    [ -f "$HOME/$1" ] || return 0
+    mkdir -p "$(dirname "$saved/$1")"; cp -p "$HOME/$1" "$saved/$1"
+  }
+  for f in "${FILES[@]}"; do
+    if cmp -s "$REPO/home/$f" "$HOME/$f"; then echo "same      ~/$f"; continue; fi
+    keep "$f"; mkdir -p "$(dirname "$HOME/$f")"
+    cp "$REPO/home/$f" "$HOME/$f"
+    case "$f" in *.sh) chmod +x "$HOME/$f" ;; esac
+    echo "restored  ~/$f"
+  done
+
+  if [ "$(claude_live)" = "$(jq -S . "$REPO/$CLAUDE_REPO")" ]; then
+    echo "same      ~/.claude/settings.json"
+  else
+    mkdir -p "$(dirname "$CLAUDE_LIVE")"
+    if [ -f "$CLAUDE_LIVE" ]; then merged=$(jq -s '.[0] + .[1]' "$CLAUDE_LIVE" "$REPO/$CLAUDE_REPO")
+    else merged=$(jq . "$REPO/$CLAUDE_REPO"); fi
+    keep ".claude/settings.json"
+    printf '%s\n' "$merged" >"$CLAUDE_LIVE"
+    echo "merged    ~/.claude/settings.json"
+  fi
+  [ ! -d "$saved" ] || echo "Previous files saved in $saved"
+  git -C "$REPO" config core.hooksPath .githooks # secret scan on commit and push
+
+  cat <<'TXT'
+
+Left for you to do:
+  - Install any missing apps; they are listed in Brewfile (nothing is installed for you).
+    gitleaks is required: commits and pushes are blocked without it.
+  - Copy home/.zshrc to ~/.zshrc if you want it.
+  - Allow AeroSpace in System Settings > Privacy & Security >
+    System & App Protection Override.
+  - Load the settings: cmd+shift+, in Ghostty, ctrl+b then shift+r in herdr,
+    option+shift+c in AeroSpace.
+TXT
+}
+
+status() {
+  local f n=0
+  for f in "${FILES[@]}"; do
+    if [ ! -f "$HOME/$f" ]; then echo "not on this Mac: ~/$f"; n=1
+    elif [ ! -f "$REPO/home/$f" ]; then echo "not backed up: ~/$f"; n=1
+    else diff -u "$REPO/home/$f" "$HOME/$f" || n=1; fi
+  done
+  diff -u <(jq -S . "$REPO/$CLAUDE_REPO" 2>/dev/null) <(claude_live) || n=1
+  [ "$n" = 1 ] || echo "Live settings match the repo."
+}
+
+case "${1:-}" in
+  backup|restore|status) "$1" ;;
+  *) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac

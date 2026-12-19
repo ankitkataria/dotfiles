@@ -1,0 +1,5 @@
+#!/bin/bash
+# Blocks a commit if the staged changes look like they contain a secret.
+PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+command -v gitleaks >/dev/null || { echo "gitleaks is not installed: commit blocked (see README.md)" >&2; exit 1; }
+exec gitleaks git --staged --redact --verbose --no-banner .

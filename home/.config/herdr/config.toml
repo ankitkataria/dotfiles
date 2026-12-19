@@ -1,0 +1,23 @@
+onboarding = false
+
+[theme]
+name = "one-dark"
+auto_switch = false
+
+[ui]
+# Claude 5-hour / weekly limits, top right
+tab_bar_right = [
+  { type = "command", command = "~/.config/herdr/claude-limits.sh", interval_seconds = 15, timeout_seconds = 5 },
+]
+
+[ui.sidebar.agents.rows_by_agent]
+# Default rows plus context usage (reported by claude-statusline.sh)
+claude = [
+  ["state_icon", "machine", "workspace", "tab"],
+  ["agent"],
+  [
+    { token = "$ctx_ok", fg = "#98c379" },
+    { token = "$ctx_warn", fg = "#e5c07b" },
+    { token = "$ctx_crit", fg = "#e06c75", bold = true },
+  ],
+]

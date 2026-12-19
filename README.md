@@ -1,30 +1,30 @@
-# Dotfiles
-_Not the most aesthetic_
+# Dotfiles (macOS)
 
-### Setup
+Settings for AeroSpace, Ghostty, herdr and Claude Code. The Linux/i3 setup is on `master`.
 
-1. Run `installrc.sh`
+| Command | What it does |
+|---|---|
+| `./dot backup` | Copy live settings into the repo, commit and push |
+| `./dot restore` | Put the repo's settings in place, saving replaced files in `~/.dotfiles-backup` |
+| `./dot status` | Show what differs, changing nothing |
 
-2. Paste the following line in `.zshrc` if not already present
+## New Mac
+
 ```
-alias config='/usr/bin/git --git-dir="$HOME/.cfg" --work-tree=$HOME'
+git clone -b macos git@github.com:ankitkataria/dotfiles.git
+cd dotfiles
+./dot restore
 ```
 
-### Configs included: 
+Then follow the steps it prints. Apps are listed in `Brewfile` and are never installed automatically.
 
-- [i3](./.i3)
-- [tmux](./.tmux.conf)
-- uses [green.theme](https://github.com/cmus/cmus/blob/master/data/green.theme) for cmus
-- [dircolors](./.dircolors)
-- miscellaneous scripts for managing [multiple monitors](./bin/monitor) and [battery status](./bin/battstatus.sh) in i3
-- [i3-block](https://github.com/vivien/i3blocks)
-- [rofi](https://github.com/DaveDavenport/rofi)
-    - [rofi-themes](https://github.com/DaveDavenport/rofi-themes)
+## Secret scan
 
-### Screenshots
+[gitleaks](https://github.com/gitleaks/gitleaks) checks every commit and push, and blocks it if it finds a secret or isn't installed. `./dot restore` turns the hooks on; to do it by hand, run `git config core.hooksPath .githooks`. If a secret ever reaches GitHub, revoke it: deleting it is not enough.
 
-![Terminal](./screenshots/terminalarch.png?raw=true "Terminal, CMus and i3")
+## Good to know
 
-### Resources 
-
-- [Managing dotfiles](https://developer.atlassian.com/blog/2016/02/best-way-to-store-dotfiles-git-bare-repo/)
+- `home/` mirrors `$HOME`. To back up another file, add its path to `FILES` in `dot`.
+- `home/.zshrc` holds only the essentials. `dot` never reads, installs or commits it; update it by hand.
+- From `~/.claude/settings.json`, only `theme` and `statusLine` are backed up, and restore merges them in.
+- `backup` stops if a file looks like it contains a password or token. This is a simple pattern check, so still look before adding new files.
