@@ -14,6 +14,7 @@ FILES=(
   ".config/aerospace/aerospace.toml"
   ".config/sketchybar/sketchybarrc"
   ".config/sketchybar/workspaces.sh"
+  ".config/zsh/git-aliases.zsh"
   ".config/herdr/config.toml"
   ".config/herdr/claude-statusline.sh"
   ".config/herdr/claude-limits.sh"
@@ -103,6 +104,8 @@ restore() {
 Left for you to do:
   - Install any missing apps; they are listed in Brewfile (nothing is installed for you).
     gitleaks is required: commits and pushes are blocked without it.
+  - For the git shortcuts, add this line to ~/.zshrc:
+    [ -f ~/.config/zsh/git-aliases.zsh ] && source ~/.config/zsh/git-aliases.zsh
   - Allow AeroSpace in System Settings > Privacy & Security >
     System & App Protection Override.
   - Load the settings: cmd+shift+, in Ghostty, ctrl+b then shift+r in herdr,

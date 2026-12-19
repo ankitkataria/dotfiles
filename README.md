@@ -1,6 +1,6 @@
 # Dotfiles (macOS)
 
-Settings for AeroSpace, SketchyBar, Ghostty and herdr. The Linux/i3 setup is on `master`.
+Settings for AeroSpace, SketchyBar, Ghostty and herdr, plus git shortcuts for zsh. The Linux/i3 setup is on `master`.
 
 | Command | What it does |
 |---|---|
