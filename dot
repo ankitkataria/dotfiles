@@ -15,6 +15,8 @@ CLAUDE_KEYS='{theme, statusLine} | with_entries(select(.value != null))'
 # .zshrc is deliberately not here: it is updated and committed by hand.
 FILES=(
   ".config/aerospace/aerospace.toml"
+  ".config/sketchybar/sketchybarrc"
+  ".config/sketchybar/workspaces.sh"
   ".config/herdr/config.toml"
   ".config/herdr/claude-statusline.sh"
   ".config/herdr/claude-limits.sh"
@@ -85,7 +87,7 @@ restore() {
     if cmp -s "$REPO/home/$f" "$HOME/$f"; then echo "same      ~/$f"; continue; fi
     keep "$f"; mkdir -p "$(dirname "$HOME/$f")"
     cp "$REPO/home/$f" "$HOME/$f"
-    case "$f" in *.sh) chmod +x "$HOME/$f" ;; esac
+    case "$f" in *.sh|*/sketchybarrc) chmod +x "$HOME/$f" ;; esac
     echo "restored  ~/$f"
   done
 
@@ -111,7 +113,7 @@ Left for you to do:
   - Allow AeroSpace in System Settings > Privacy & Security >
     System & App Protection Override.
   - Load the settings: cmd+shift+, in Ghostty, ctrl+b then shift+r in herdr,
-    option+shift+c in AeroSpace.
+    option+shift+c in AeroSpace (also starts or reloads SketchyBar).
 TXT
 }
 

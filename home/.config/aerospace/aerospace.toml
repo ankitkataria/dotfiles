@@ -6,6 +6,11 @@ config-version = 2
 start-at-login = true
 auto-reload-config = true
 
+# SketchyBar: start it, and tell it when the workspace or window changes
+after-startup-command = ['exec-and-forget sketchybar']
+exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_change']
+on-focus-changed = ['exec-and-forget sketchybar --trigger aerospace_change']
+
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 accordion-padding = 0 # stacked windows are full size; option+h/l flips between them
@@ -17,14 +22,18 @@ persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
 gaps.inner.horizontal = 8
 gaps.inner.vertical = 8
 gaps.outer.left = 8
-gaps.outer.bottom = 8
+gaps.outer.bottom = 34 # 26 for SketchyBar + 8
 gaps.outer.top = 8
 gaps.outer.right = 8
+
+# Where to find sketchybar and aerospace
+[exec.env-vars]
+    PATH = '${HOME}/.local/bin:/opt/homebrew/bin:${PATH}'
 
 [mode.main.binding]
     # New Ghostty window
     alt-enter = '''exec-and-forget osascript -e 'tell application "Ghostty"' -e 'activate' -e 'new window' -e 'end tell' '''
-    alt-q = 'close'
+    alt-q = 'close --quit-if-last-window' # macOS apps otherwise keep running with no windows
 
     # Focus / move windows
     alt-h = 'focus left'
@@ -72,7 +81,7 @@ gaps.outer.right = 8
     alt-shift-rightSquareBracket = 'move-workspace-to-monitor --wrap-around next'
 
     # Modes
-    alt-shift-c = 'reload-config'
+    alt-shift-c = ['reload-config', 'exec-and-forget pgrep -x sketchybar && sketchybar --reload || exec sketchybar']
     alt-r = 'mode resize'
     alt-s = 'mode join'
 

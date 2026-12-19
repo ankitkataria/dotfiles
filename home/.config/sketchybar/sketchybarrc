@@ -1,0 +1,34 @@
+#!/bin/bash
+# Thin bottom bar: AeroSpace workspaces and the apps open in each.
+# AeroSpace starts it, and reserves space for it with gaps.outer.bottom.
+# Docs: https://felixkratz.github.io/SketchyBar/config/bar
+
+sketchybar --bar position=bottom height=26 color=0xd9000000 blur_radius=20 \
+                 padding_left=8 padding_right=8
+
+sketchybar --default icon.font="Menlo:Bold:12.0" label.font="Menlo:Regular:12.0" \
+                     icon.padding_left=8 icon.padding_right=8 \
+                     label.padding_left=0 label.padding_right=8 \
+                     background.height=20 background.corner_radius=4
+
+# Each workspace is a number followed by up to 8 app icons, filled in by workspaces.sh.
+# Click a number to switch to that workspace, or an icon to go to that app's window.
+for ws in 1 2 3 4 5 6 7 8 9 10; do
+  args=(--add item "ws.$ws" left
+        --set "ws.$ws" icon="$ws" label.drawing=off drawing=off click_script="aerospace workspace $ws")
+  for n in 1 2 3 4 5 6 7 8; do
+    args+=(--add item "ws.$ws.$n" left
+           --set "ws.$ws.$n" drawing=off width=24 icon.drawing=off label.drawing=off
+                 background.drawing=on background.color=0x00000000
+                 background.image.drawing=on background.image.scale=0.6)
+  done
+  sketchybar "${args[@]}"
+done
+
+# Hidden item that redraws the workspaces. The timer catches anything the events miss.
+sketchybar --add event aerospace_change \
+           --add item updater left \
+           --set updater drawing=off updates=on update_freq=10 script="$CONFIG_DIR/workspaces.sh" \
+           --subscribe updater aerospace_change front_app_switched space_windows_change system_woke
+
+sketchybar --update

@@ -1,6 +1,6 @@
 # Dotfiles (macOS)
 
-Settings for AeroSpace, Ghostty, herdr and Claude Code. The Linux/i3 setup is on `master`.
+Settings for AeroSpace, SketchyBar, Ghostty, herdr and Claude Code. The Linux/i3 setup is on `master`.
 
 | Command | What it does |
 |---|---|
