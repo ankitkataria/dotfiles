@@ -1,6 +1,6 @@
 # Dotfiles (macOS)
 
-Settings for AeroSpace, SketchyBar, Ghostty, herdr and Claude Code. The Linux/i3 setup is on `master`.
+Settings for AeroSpace, SketchyBar, Ghostty and herdr. The Linux/i3 setup is on `master`.
 
 | Command | What it does |
 |---|---|
@@ -25,6 +25,5 @@ Then follow the steps it prints. Apps are listed in `Brewfile` and are never ins
 ## Good to know
 
 - `home/` mirrors `$HOME`. To back up another file, add its path to `FILES` in `dot`.
-- `home/.zshrc` holds only the essentials. `dot` never reads, installs or commits it; update it by hand.
-- From `~/.claude/settings.json`, only `theme` and `statusLine` are backed up, and restore merges them in.
+- `~/.zshrc` and Claude Code's settings are never backed up or restored, because they can hold tokens. `dot` refuses to run if one is added to `FILES`.
 - `backup` stops if a file looks like it contains a password or token. This is a simple pattern check, so still look before adding new files.
